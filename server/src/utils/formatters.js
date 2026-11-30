@@ -101,6 +101,13 @@ const generateCSV = (headers, rows) => {
   return BOM + [headerLine, ...rowLines].join('\r\n');
 };
 
+/**
+ * Safely escape regex special characters in a user-provided string
+ */
+const escapeRegex = (string) => {
+  return String(string || '').replace(/[/\-\\^$*+?.()|[\]{}]/g, '\\$&');
+};
+
 module.exports = {
   formatINR,
   round2Decimals,
@@ -108,5 +115,6 @@ module.exports = {
   normalizeIndianMobile,
   isValidIndianMobile,
   sanitizeCSVCell,
-  generateCSV
+  generateCSV,
+  escapeRegex
 };

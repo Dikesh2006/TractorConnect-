@@ -156,7 +156,11 @@ const OwnerServices = () => {
       setIsModalOpen(false);
       await fetchServices();
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Operation failed');
+      const detailedErrors = err.response?.data?.errors;
+      const errorMsg = Array.isArray(detailedErrors) && detailedErrors.length > 0
+        ? `${err.response?.data?.message || 'Validation failed'}: ${detailedErrors.map((e) => e.message || e.field).join(', ')}`
+        : (err.response?.data?.message || err.message || 'Operation failed');
+      setError(errorMsg);
     } finally {
       setSubmitting(false);
     }

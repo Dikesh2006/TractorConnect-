@@ -14,6 +14,7 @@ router.get('/admin/all', authenticate, authorize('admin', 'owner'), serviceContr
 router.post('/', authenticate, authorize('admin', 'owner'), validate(createServiceSchema), serviceController.createService);
 router.put('/:id', authenticate, authorize('admin', 'owner'), validate(updateServiceSchema), serviceController.updateService);
 router.patch('/:id/status', authenticate, authorize('admin', 'owner'), serviceController.toggleServiceStatus);
+router.patch('/:id/toggle-active', authenticate, authorize('admin', 'owner'), serviceController.toggleServiceStatus);
 router.get('/:id/price-history', authenticate, authorize('admin', 'owner'), serviceController.getPriceHistory);
 router.delete('/:id', authenticate, authorize('admin', 'owner'), serviceController.deleteService);
 

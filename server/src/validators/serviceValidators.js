@@ -11,10 +11,11 @@ const createServiceSchema = z.object({
     .min(2, 'Name must be at least 2 characters')
     .max(100, 'Name cannot exceed 100 characters'),
   description: z
-    .string({ required_error: 'Description is required' })
+    .string()
     .trim()
-    .min(5, 'Description must be at least 5 characters')
-    .max(1000, 'Description cannot exceed 1000 characters'),
+    .max(1000, 'Description cannot exceed 1000 characters')
+    .optional()
+    .or(z.literal('')),
   category: z
     .string({ required_error: 'Category is required' })
     .trim()
@@ -42,7 +43,7 @@ const createServiceSchema = z.object({
 
 const updateServiceSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
-  description: z.string().trim().min(5).max(1000).optional(),
+  description: z.string().trim().max(1000).optional().or(z.literal('')),
   category: z.string().trim().min(2).max(50).optional(),
   imageUrl: z.string().trim().optional(),
   pricingUnit: pricingUnitEnum.optional(),

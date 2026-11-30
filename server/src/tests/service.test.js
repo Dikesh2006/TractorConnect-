@@ -184,5 +184,58 @@ describe('Services & Dynamic Pricing API (/api/v1/services)', () => {
       .set('Authorization', `Bearer ${adminToken}`);
     expect(adminAllRes.body.data.services.some((s) => s._id === serviceId)).toBe(true);
   });
+
+  it('allows Tractor Owner to add service with Hindi name and auto-defaulted description', async () => {
+    // Register owner
+    const ownerRes = await request(app).post('/api/v1/auth/owner/register').send({
+      name: 'Owner Ramesh',
+      mobile: '9826999999',
+      password: 'Password@123',
+      businessName: 'Ramesh Agro Services',
+      village: 'Bhopal',
+      district: 'Bhopal'
+    });
+    const ownerToken = ownerRes.body.data.token;
+
+    // Add service 1 with Hindi name and no description
+    const res1 = await request(app)
+      .post('/api/v1/services')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'गहरी जुताई (Deep Ploughing)',
+        category: 'Land Preparation',
+        pricingUnit: 'per_acre',
+        currentPrice: 850,
+        minimumCharge: 500
+      });
+
+    expect(res1.status).toBe(201);
+    expect(res1.body.success).toBe(true);
+    expect(res1.body.data.service.name).toBe('गहरी जुताई (Deep Ploughing)');
+    expect(res1.body.data.service.description).toContain('agricultural farming service');
+    expect(res1.body.data.service.slug).toContain('गहरी-जुताई');
+
+    // Add service 2 with another Hindi name to test uniqueness
+    const res2 = await request(app)
+      .post('/api/v1/services')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({
+        name: 'रोटावेटर (Rotavator)',
+        category: 'Land Preparation',
+        pricingUnit: 'per_acre',
+        currentPrice: 950
+      });
+
+    expect(res2.status).toBe(201);
+    expect(res2.body.success).toBe(true);
+    expect(res2.body.data.service.slug).not.toBe(res1.body.data.service.slug);
+
+    // Toggle active status using toggle-active endpoint without body
+    const toggleRes = await request(app)
+      .patch(`/api/v1/services/${res1.body.data.service._id}/toggle-active`)
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(toggleRes.status).toBe(200);
+    expect(toggleRes.body.data.service.isActive).toBe(false);
+  });
 });
 

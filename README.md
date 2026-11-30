@@ -7,7 +7,7 @@
 [![React](https://img.shields.io/badge/React-18.3-blue)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple)](https://vitejs.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8)](https://tailwindcss.com)
-[![Tests Passing](https://img.shields.io/badge/Tests-75%2F75%20Passed-success)](npm%20run%20test:all)
+[![Tests Passing](https://img.shields.io/badge/Tests-76%2F76%20Passed-success)](npm%20run%20test:all)
 
 ---
 
@@ -280,9 +280,9 @@ The seed script (`server/src/seed/seed.js`) provisions the following verified ac
 
 ---
 
-## 7. Automated Test Suites (75/75 Passing)
+## 7. Automated Test Suites (76/76 Passing)
 
-### Backend Tests (60 tests across 6 suites)
+### Backend Tests (61 tests across 6 suites)
 ```bash
 npm run test
 ```
@@ -291,7 +291,7 @@ npm run test
 - `src/tests/foundation.test.js`: **9 passed** (health, 404, Indian context formatters, CSV sanitization)
 - `src/tests/bookingLifecycle.test.js`: **7 passed** (price snapshot immutability, state machine, work record creation, end-to-end multi-owner routing & ownerId unwrap verification)
 - `src/tests/paymentExpenseReport.test.js`: **7 passed** (Cash/UPI tracking, overpayment prevention, void audit, CSV export)
-- `src/tests/service.test.js`: **5 passed** (service CRUD, price history audit, slug generation)
+- `src/tests/service.test.js`: **6 passed** (service CRUD, owner services in Hindi, price history audit, slug generation, toggle status)
 
 ### Frontend Tests (15 tests across 4 suites)
 ```bash

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Service = require('../models/Service');
 const ServicePriceHistory = require('../models/ServicePriceHistory');
-const { round2Decimals } = require('../utils/formatters');
+const { round2Decimals, escapeRegex } = require('../utils/formatters');
 
 /**
  * Get active services for public and booking selection
@@ -121,9 +121,10 @@ const createService = async (data, currentUser) => {
       ? currentUser._id
       : data.ownerId || currentUser._id;
 
+  const escapedName = escapeRegex(data.name.trim());
   const duplicateQuery = {
     owner: targetOwnerId,
-    name: { $regex: new RegExp(`^${data.name.trim()}$`, 'i') }
+    name: { $regex: new RegExp(`^${escapedName}$`, 'i') }
   };
 
   const existing = await Service.findOne(duplicateQuery);
@@ -135,11 +136,15 @@ const createService = async (data, currentUser) => {
 
   const roundedPrice = round2Decimals(data.currentPrice);
   const roundedMinCharge = round2Decimals(data.minimumCharge || 0);
+  const serviceDesc =
+    data.description && data.description.trim()
+      ? data.description.trim()
+      : `${data.name.trim()} agricultural farming service`;
 
   const service = new Service({
     owner: targetOwnerId,
     name: data.name.trim(),
-    description: data.description.trim(),
+    description: serviceDesc,
     category: data.category.trim(),
     imageUrl: data.imageUrl || '',
     pricingUnit: data.pricingUnit,
@@ -192,10 +197,11 @@ const updateService = async (serviceId, data, currentUser) => {
 
   // Check unique name within this owner's catalog
   if (data.name && data.name.trim().toLowerCase() !== service.name.toLowerCase()) {
+    const escapedName = escapeRegex(data.name.trim());
     const conflict = await Service.findOne({
       _id: { $ne: service._id },
       owner: service.owner,
-      name: { $regex: new RegExp(`^${data.name.trim()}$`, 'i') }
+      name: { $regex: new RegExp(`^${escapedName}$`, 'i') }
     });
     if (conflict) {
       const error = new Error(`Another service named '${data.name}' already exists in your catalog`);

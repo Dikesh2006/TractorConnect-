@@ -1,6 +1,7 @@
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 const serviceService = require('../services/serviceService');
+const Service = require('../models/Service');
 
 /**
  * @route   GET /api/v1/services
@@ -57,13 +58,18 @@ const updateService = asyncHandler(async (req, res) => {
 
 /**
  * @route   PATCH /api/v1/services/:id/status
+ * @route   PATCH /api/v1/services/:id/toggle-active
  * @desc    Toggle service active status (soft delete / activate)
- * @access  Private (Admin only)
+ * @access  Private (Admin or Owner)
  */
 const toggleServiceStatus = asyncHandler(async (req, res) => {
-  const { isActive } = req.body;
+  let { isActive } = req.body || {};
   if (typeof isActive !== 'boolean') {
-    return res.status(400).json({ success: false, message: 'isActive boolean is required' });
+    const existing = await Service.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Service not found' });
+    }
+    isActive = !existing.isActive;
   }
   const service = await serviceService.toggleServiceStatus(req.params.id, isActive, req.user);
   return sendSuccess(

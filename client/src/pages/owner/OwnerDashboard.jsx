@@ -94,6 +94,18 @@ const OwnerDashboard = () => {
         </div>
       </div>
 
+      {user?.approvalStatus === 'pending' && (
+        <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl flex items-start space-x-2.5">
+          <Clock className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="space-y-0.5">
+            <span className="font-bold">Account Verification Pending (सत्यापन प्रक्रिया जारी)</span>
+            <p className="text-[11px] text-amber-700">
+              Your tractor owner profile is being reviewed by the platform administrator. You can add your services and tractors now; once approved, your services will be immediately discoverable to local farmers.
+            </p>
+          </div>
+        </div>
+      )}
+
       {error && (
         <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center space-x-2">
           <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />

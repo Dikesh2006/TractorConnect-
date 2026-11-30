@@ -23,9 +23,11 @@ const serviceSchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: [true, 'Description is required'],
       trim: true,
-      maxlength: [1000, 'Description cannot exceed 1000 characters']
+      maxlength: [1000, 'Description cannot exceed 1000 characters'],
+      default: function () {
+        return `${this.name} agricultural farming service`;
+      }
     },
     category: {
       type: String,
@@ -84,19 +86,40 @@ const serviceSchema = new mongoose.Schema(
   }
 );
 
-// Helper function to create slug from name
+// Helper function to create slug from name, supporting Unicode Indian scripts (Hindi, Marathi, etc.)
 const createSlug = (name) => {
-  return name
+  const cleaned = String(name || '')
     .toLowerCase()
-    .replace(/[^\w\s-]/g, '')
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, '')
     .trim()
     .replace(/\s+/g, '-');
+  return cleaned || 'service-' + Date.now().toString(36);
 };
 
-serviceSchema.pre('save', function (next) {
+serviceSchema.pre('save', async function (next) {
   if (this.isModified('name') || !this.slug) {
     const baseSlug = createSlug(this.name);
-    this.slug = this.owner ? `${baseSlug}-${this.owner.toString().slice(-4)}` : baseSlug;
+    const suffix = this.owner
+      ? this.owner.toString().slice(-4)
+      : Math.random().toString(36).substring(2, 6);
+    let candidateSlug = `${baseSlug}-${suffix}`;
+
+    // Guarantee slug uniqueness within this owner's catalog
+    let count = 0;
+    while (
+      await this.constructor.exists({
+        _id: { $ne: this._id },
+        owner: this.owner,
+        slug: candidateSlug
+      })
+    ) {
+      count++;
+      candidateSlug = `${baseSlug}-${suffix}-${count}`;
+    }
+    this.slug = candidateSlug;
+  }
+  if (!this.description || !this.description.trim()) {
+    this.description = `${this.name} agricultural farming service`;
   }
   next();
 });
