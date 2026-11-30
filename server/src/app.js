@@ -3,6 +3,8 @@ const cors = require('cors');
 const morgan = require('morgan');
 const compression = require('compression');
 const mongoose = require('mongoose');
+const path = require('path');
+const fs = require('fs');
 
 const config = require('./config/env');
 const {
@@ -130,6 +132,19 @@ app.use('/api/v1', apiRouter);
 
 // Make apiRouter accessible for adding routes across phases
 app.apiRouter = apiRouter;
+
+// In production / non-test environment: Serve compiled frontend if client/dist exists
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
+if (!config.isTest && fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res, next) => {
+    // If request begins with /api, pass through to notFoundHandler
+    if (req.path.startsWith('/api') || req.path === '/api') {
+      return next();
+    }
+    return res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
 
 // 404 & Central Error Handling
 app.use(notFoundHandler);

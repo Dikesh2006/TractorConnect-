@@ -5,15 +5,29 @@ const mongoSanitize = require('express-mongo-sanitize');
 const hpp = require('hpp');
 const config = require('../config/env');
 
+// Parse allowed client origins (supports comma-separated list like CLIENT_URL=https://app.vercel.app,http://localhost:5173)
+const allowedOrigins = (config.clientUrl || '')
+  .split(',')
+  .map((url) => url.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 // CORS configuration
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps or curl) or matching clientUrl
-    if (!origin || origin === config.clientUrl || config.nodeEnv === 'development') {
-      callback(null, true);
-    } else {
-      callback(new Error(`CORS policy violation: Origin ${origin} not allowed`));
+    // Allow requests with no origin (like mobile apps, curl, or same-origin)
+    if (!origin) {
+      return callback(null, true);
     }
+    // In development or if wildcard configured, allow all
+    if (config.nodeEnv === 'development' || config.clientUrl === '*') {
+      return callback(null, true);
+    }
+    // Match against configured allowed origins
+    const normalizedOrigin = origin.replace(/\/$/, '');
+    if (allowedOrigins.includes(normalizedOrigin) || normalizedOrigin === config.clientUrl) {
+      return callback(null, true);
+    }
+    return callback(null, false);
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -53,7 +67,7 @@ const helmetMiddleware = helmet({
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://unpkg.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       imgSrc: ["'self'", 'data:', 'https:', 'http:', '*.tile.openstreetmap.org'],
-      connectSrc: ["'self'", config.clientUrl, 'https://nominatim.openstreetmap.org'],
+      connectSrc: ["'self'", ...allowedOrigins, config.clientUrl, 'https://nominatim.openstreetmap.org'].filter(Boolean),
       frameSrc: ["'self'", 'https://api.razorpay.com']
     }
   },
