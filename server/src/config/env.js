@@ -1,8 +1,9 @@
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Load environment variables from .env file
+// Load environment variables from .env file (server/.env or root .env)
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 const requiredEnvVars = ['JWT_SECRET'];
 
@@ -10,12 +11,13 @@ const requiredEnvVars = ['JWT_SECRET'];
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
     console.error(`FATAL CONFIG ERROR: Required environment variable "${envVar}" is missing.`);
+    console.error(`Please provide "${envVar}" in your deployment environment variables.`);
     process.exit(1);
   }
 }
 
 // In production, ensure JWT_SECRET is strong (at least 32 characters)
-if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET.length < 32) {
+if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET && process.env.JWT_SECRET.length < 32) {
   console.error('FATAL SECURITY ERROR: JWT_SECRET must be at least 32 characters long in production.');
   process.exit(1);
 }
