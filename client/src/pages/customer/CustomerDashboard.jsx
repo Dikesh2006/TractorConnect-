@@ -7,16 +7,20 @@ import { formatINR, formatISTDate } from '../../utils/formatters';
 
 const CustomerDashboard = () => {
   const { user } = useAuth();
+  
   const [bookings, setBookings] = useState([]);
   const [dues, setDues] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
+      
       try {
+        
         const [bookingsRes, duesRes] = await Promise.all([
           apiClient.get('/bookings/my?limit=5'),
           apiClient.get('/payments/dues/my')
+          
         ]);
 
         if (bookingsRes.data?.success) {
@@ -81,6 +85,7 @@ const CustomerDashboard = () => {
         </Link>
       </div>
 
+      
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-1">
