@@ -18,6 +18,8 @@ import {
 import apiClient from '../../api/axios';
 import { formatINR, formatISTDate } from '../../utils/formatters';
 
+
+
 const BookingDetail = () => {
   const { id } = useParams();
   const [booking, setBooking] = useState(null);
@@ -57,6 +59,7 @@ const BookingDetail = () => {
 
     fetchBooking();
   }, [id]);
+  
 
   if (loading) {
     return (
@@ -102,6 +105,7 @@ const BookingDetail = () => {
         </div>
       </div>
 
+      
       {/* Overview Card */}
       <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200 shadow-xs space-y-5 sm:space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-6">
@@ -186,6 +190,7 @@ const BookingDetail = () => {
           <h2 className="text-base font-bold text-slate-900 flex items-center space-x-2">
             <Truck className="w-4 h-4 text-brand-700" />
             <span>Assigned Tractor & Driver Details</span>
+            
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200">
@@ -193,6 +198,7 @@ const BookingDetail = () => {
               <span className="text-slate-400 block mb-0.5">Tractor Model:</span>
               <strong className="text-slate-900">{booking.assignedTractor.name}</strong>
             </div>
+            
             <div>
               <span className="text-slate-400 block mb-0.5">Registration Number:</span>
               <strong className="text-slate-900">{booking.assignedTractor.registrationNumber}</strong>
