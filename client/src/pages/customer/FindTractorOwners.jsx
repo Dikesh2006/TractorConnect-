@@ -123,7 +123,6 @@ const FindTractorOwners = () => {
       
     });
   };
-
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
       {/* Page Header */}
@@ -171,7 +170,6 @@ const FindTractorOwners = () => {
             <span>{gpsLoading ? 'Detecting GPS...' : 'Use My Live GPS Location'}</span>
           </button>
         </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">Village (गाँव)</label>
@@ -193,6 +191,7 @@ const FindTractorOwners = () => {
               className="w-full px-3 py-2 text-base sm:text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500"
               placeholder="e.g. Sehore"
             />
+            
           </div>
 
           <div>
