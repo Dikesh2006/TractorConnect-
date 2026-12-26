@@ -34,6 +34,8 @@ const FindTractorOwners = () => {
     district: user?.district || 'Sehore'
   });
 
+  
+
 
 
   const [sortBy, setSortBy] = useState('distance');
@@ -108,14 +110,17 @@ const FindTractorOwners = () => {
       setSelectedForComparison([...selectedForComparison, owner]);
     }
   };
+  
 
   const handleBookOwner = (owner, service = null) => {
+    
     navigate('/customer/book', {
       state: {
         preselectedOwnerId: owner._id,
         preselectedOwner: owner,
         preselectedServiceId: service ? service._id : (owner.services?.[0]?._id || '')
       }
+      
     });
   };
 
