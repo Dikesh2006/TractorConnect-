@@ -98,6 +98,7 @@ const NewBooking = () => {
         if (res.data?.success) {
           const fetched = res.data.data.services || [];
           setServices(fetched);
+          
 
           if (preselectedId) {
             const match = fetched.find((s) => s._id === preselectedId);
@@ -122,6 +123,7 @@ const NewBooking = () => {
         setLoadingServices(false);
       }
     };
+    
 
     fetchServices();
   }, [preselectedId, setValue, selectedOwner]);
